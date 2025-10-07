@@ -1,0 +1,337 @@
+<!--
+Mini Amazon-like Product Store using HTML, CSS, and JavaScript
+- Responsive product grid
+- Quick view modal
+- Shopping cart sidebar
+- Search, filter, and sort functionality
+- Grouped category sections: Electronics, Fashion, Home, Sports
+- Added 10 realistic products per category (plus kept original items)
+- Ratings, Add to Cart, View Details included
+-->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AdWiz Store | Product Shop</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial; }
+    :root{
+      --bg:#f5f7fb; --card:#ffffff; --accent:#2563eb; --muted:#6b7280; --radius:12px;
+    }
+    body { background: #b0c4ef; color: #111827; -webkit-font-smoothing:antialiased; }
+    header { background: var(--card); position: sticky; top: 0; z-index: 50; padding: 12px 20px; box-shadow: 0 1px 6px rgba(15,23,42,0.06); display:flex; gap:12px; align-items:center; justify-content:space-between; }
+    .brand { display:flex; gap:10px; align-items:center; }
+    .logo { width:40px; height:40px; background:linear-gradient(135deg,#60a5fa,#06b6d4); border-radius:8px; display:flex; align-items:center; justify-content:center; color:white; font-weight:700; }
+    header h1 { font-size:18px; color:var(--accent); }
+    .searchBar { flex:1; max-width:680px; display:flex; gap:8px; align-items:center; }
+    .searchBar input{ flex:1; padding:10px 12px; border-radius:10px; border:1px solid #e6eefb; background:white; }
+    .searchBar button{ padding:10px 12px; border-radius:10px; border:none; background:var(--accent); color:white; cursor:pointer; }
+    .top-actions{ display:flex; gap:10px; align-items:center; }
+    .btn{ padding:8px 12px; border-radius:10px; cursor:pointer; border:1px solid transparent; }
+    .btn-ghost{ background:transparent; color:var(--muted); border:1px solid transparent; }
+    .btn-primary{ background:var(--accent); color:white; border:none; }
+
+    .page { max-width:1200px; margin:20px auto; padding:0 16px; }
+    .controls { display:flex; gap:12px; align-items:center; margin-bottom:18px; }
+    .controls select, .controls input{ padding:8px 10px; border-radius:10px; border:1px solid #e6eefb; }
+
+    .category { margin-bottom:34px; }
+    .category h2{ font-size:18px; margin-bottom:10px; }
+    .grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(200px,1fr)); gap:16px; }
+
+    .card{ background:var(--card); border-radius:12px; overflow:hidden; box-shadow:0 6px 16px rgba(2,6,23,0.04); display:flex; flex-direction:column; }
+    .thumb{ width:100%; height:150px; object-fit:cover; }
+    .card-body{ padding:12px; display:flex; flex-direction:column; gap:8px; flex:1; }
+    .title{ font-size:14px; font-weight:600; color:#0f172a; line-height:1.2; }
+    .price{ color:var(--accent); font-weight:700; }
+    .meta{ font-size:12px; color:var(--muted); }
+    .rating{ display:flex; gap:4px; align-items:center; font-size:12px; color:#f59e0b; }
+    .card-actions{ margin-top:auto; display:flex; gap:8px; }
+    .btn-sm{ padding:8px 10px; border-radius:10px; font-size:13px; }
+    .btn-outline{ background:transparent; border:1px solid #e6eefb; color:var(--accent); }
+
+    /* Cart Sidebar */
+    #cartSidebar { position:fixed; top:0; right:-420px; width:380px; height:100%; background:var(--card); box-shadow:-24px 0 48px rgba(2,6,23,0.12); transition:right 0.35s cubic-bezier(.2,.9,.2,1); display:flex; flex-direction:column; z-index:60; border-radius:12px 0 0 12px; }
+    #cartSidebar.open { right:0; }
+    #cartHeader { padding:16px; border-bottom:1px solid #f1f5f9; display:flex; justify-content:space-between; align-items:center; }
+    #cartItems{ padding:12px; overflow:auto; flex:1; }
+    .cart-item{ display:flex; gap:10px; align-items:flex-start; padding:10px 0; border-bottom:1px dashed #f1f5f9; }
+    .cart-item img{ width:72px; height:72px; object-fit:cover; border-radius:8px; }
+    .qty{ width:56px; padding:6px; text-align:center; border-radius:8px; border:1px solid #eef2ff; }
+    .cart-footer{ padding:14px; border-top:1px solid #f1f5f9; }
+
+    /* Modal */
+    #modal { position:fixed; inset:0; display:none; align-items:center; justify-content:center; background:rgba(2,6,23,0.55); z-index:70; }
+    #modalContent{ width:96%; max-width:900px; background:white; border-radius:12px; overflow:hidden; display:grid; grid-template-columns:1fr 1fr; }
+    #modalContent img{ width:100%; height:100%; object-fit:cover; }
+    #modalBody{ padding:18px; }
+
+    footer{ text-align:center; padding:28px 0; color:var(--muted); }
+
+    @media (max-width:900px){ #modalContent{ grid-template-columns:1fr; } .thumb{ height:160px; } }
+  </style>
+</head>
+<body>
+
+  
+  <header>
+    <div class="brand">
+      <div class="logo">AW</div>
+      <h1>AdWiz Store</h1>
+    </div>
+    <div class="searchBar">
+      <input id="searchInput" placeholder="Search products, brands and more" />
+      <button id="searchBtn">Search</button>
+    </div>
+    <div class="top-actions">
+      <button id="cartBtn" class="btn btn-primary">🛒 Cart (<span id="cartCount">0</span>)</button>
+      <a href="login.html" style="text-decoration: none;"><button class="btn btn-ghost">Login</button></a>
+    </div>
+  </header>
+
+  <div class="page">
+    <div class="controls">
+      <select id="categoryFilter"><option value="All">All Categories</option><option value="Electronics">Electronics</option><option value="Fashion">Fashion</option><option value="Home">Home</option><option value="Sports">Sports</option></select>
+      <select id="sortFilter"><option value="featured">Featured</option><option value="priceLow">Price: Low to High</option><option value="priceHigh">Price: High to Low</option><option value="rating">Top Rated</option></select>
+      <input id="minPrice" placeholder="Min price" style="width:120px;padding:8px;border-radius:10px;border:1px solid #eef2ff;"/>
+      <input id="maxPrice" placeholder="Max price" style="width:120px;padding:8px;border-radius:10px;border:1px solid #eef2ff;"/>
+    </div>
+
+    <!-- Category sections will be injected here -->
+    <div id="catalog"></div>
+
+  </div>
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar">
+    <div id="cartHeader">
+      <strong>Your Cart</strong>
+      <div>
+        <button onclick="clearCart()" class="btn btn-ghost">Clear</button>
+        <button onclick="toggleCart()" class="btn btn-outline">Close</button>
+      </div>
+    </div>
+    <div id="cartItems"> </div>
+    <div class="cart-footer">
+      <div style="display:flex;justify-content:space-between;margin-bottom:10px"><span>Subtotal</span><strong id="cartTotal">₹0.00</strong></div>
+      <button class="btn btn-primary" style="width:100%" onclick="checkout()">Proceed to Checkout</button>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div id="modal">
+    <div id="modalContent">
+      <img id="modalImg" src="" alt="Product">
+      <div id="modalBody">
+        <h3 id="modalTitle"></h3>
+        <div class="rating" id="modalRating"></div>
+        <p id="modalPrice" class="price"></p>
+        <p id="modalDesc"></p>
+        <div style="margin-top:12px;display:flex;gap:8px;">
+          <button id="addToCartModal" class="btn btn-primary">Add to Cart</button>
+          <button class="btn btn-outline" onclick="closeModal()">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>© 2025 AdWiz Store — Demo store for learning</footer>
+
+  
+
+  <script>
+    // Keep original 8 products and add 40 new realistic items (10 per category)
+
+    const products = [
+      {id:1,title:'Wireless Headphones Pro',price:129.99,category:'Electronics',img:'hp.jpg',rating:4.6},
+      {id:2,title:'Classic Leather Wallet',price:39.5,category:'Fashion',img:'clw.jpg',rating:4.2},
+      {id:3,title:'Smartwatch Series 5',price:199.0,category:'Electronics',img:'sws.jpg',rating:4.4},
+      {id:4,title:'Ceramic Coffee Mug',price:12.99,category:'Home',img:'ccm.jpg',rating:4.8},
+      {id:5,title:'Yoga Mat (Non-slip)',price:24.99,category:'Sports',img:'ym.jpg',rating:4.5},
+      {id:6,title:'Bluetooth Speaker Mini',price:49.99,category:'Electronics',img:'bsm.jpg',rating:4.1},
+      {id:7,title:'Running Shoes',price:89.99,category:'Fashion',img:'rs.jpg',rating:4.3},
+      {id:8,title:'Stainless Steel Water Bottle',price:18.0,category:'Home',img:'sswb.jpg',rating:4.7},
+
+      // --- Electronics (10 new items) ---
+
+      {id:101,title:'Smartphone X200',price:599.99,category:'Electronics',img:'sx.jpg',rating:4.7},
+      {id:102,title:'Noise-Cancelling Headphones',price:219.99,category:'Electronics',img:'nch.jpg',rating:4.5},
+      {id:103,title:'4K Action Camera',price:149.99,category:'Electronics',img:'4ac.jpg',rating:4.3},
+      {id:104,title:'Portable Power Bank 20k',price:39.99,category:'Electronics',img:'ppb.jpg',rating:4.2},
+      {id:105,title:'Wireless Charger Pad',price:29.99,category:'Electronics',img:'wcp.jpg',rating:4.0},
+      {id:106,title:'Bluetooth Earbuds Pro',price:79.99,category:'Electronics',img:'bep.jpg',rating:4.4},
+      {id:107,title:'Smart Home Hub',price:99.99,category:'Electronics',img:'shh.jpg',rating:4.1},
+      {id:108,title:'HD Monitor 24-inch',price:159.99,category:'Electronics',img:'hm.jpg',rating:4.6},
+      {id:109,title:'Mechanical Keyboard',price:69.99,category:'Electronics',img:'mk.jpg',rating:4.5},
+      {id:110,title:'Gaming Mouse RGB',price:49.99,category:'Electronics',img:'gmr.jpg',rating:4.2},
+
+      // --- Fashion (10 new items) ---
+
+      {id:201,title:'Mens Casual Shirt',price:29.99,category:'Fashion',img:'mcs.jpg',rating:4.1},
+      {id:202,title:'Womens Denim Jacket',price:59.99,category:'Fashion',img:'wdj.jpg',rating:4.4},
+      {id:203,title:'Classic Sunglasses',price:19.99,category:'Fashion',img:'cs.jpg',rating:4.3},
+      {id:204,title:'Leather Belt',price:24.99,category:'Fashion',img:'lb.jpg',rating:4.0},
+      {id:205,title:'Weekend Backpack',price:49.99,category:'Fashion',img:'wb.jpg',rating:4.6},
+      {id:206,title:'Womens Ankle Boots',price:79.99,category:'Fashion',img:'wab.jpg',rating:4.5},
+      {id:207,title:'Sports Cap',price:14.99,category:'Fashion',img:'sc.jpg',rating:4.2},
+      {id:208,title:'Formal Tie Set',price:22.0,category:'Fashion',img:'fts.jpg',rating:4.1},
+      {id:209,title:'Warm Winter Scarf',price:18.99,category:'Fashion',img:'wws.jpg',rating:4.4},
+      {id:210,title:'Slim Fit Trousers',price:39.99,category:'Fashion',img:'sft.jpg',rating:4.2},
+
+      // --- Home (10 new items) ---
+
+      {id:301,title:'LED Desk Lamp',price:24.99,category:'Home',img:'ldl.jpg',rating:4.7},
+      {id:302,title:'Comfort Pillow Set',price:34.99,category:'Home',img:'cps.jpg',rating:4.5},
+      {id:303,title:'Kitchen Knife Set',price:59.99,category:'Home',img:'kks.jpg',rating:4.6},
+      {id:304,title:'Non-stick Frying Pan',price:29.99,category:'Home',img:'nsfp.jpg',rating:4.3},
+      {id:305,title:'Wall Art Print',price:19.99,category:'Home',img:'wap.jpg',rating:4.2},
+      {id:306,title:'Memory Foam Mattress Topper',price:89.99,category:'Home',img:'mfmt.jpg',rating:4.5},
+      {id:307,title:'Aromatherapy Diffuser',price:29.99,category:'Home',img:'ad.jpg',rating:4.4},
+      {id:308,title:'Stainless Cookware 3-piece',price:79.99,category:'Home',img:'sc3.jpg',rating:4.1},
+      {id:309,title:'Indoor Plant (Pothos)',price:12.99,category:'Home',img:'ip.jpg',rating:4.8},
+      {id:310,title:'Cozy Throw Blanket',price:25.99,category:'Home',img:'ctb.jpg',rating:4.6},
+
+      // --- Sports (10 new items) ---
+
+      {id:401,title:'Adjustable Dumbbells',price:89.99,category:'Sports',img:'ads.jpg',rating:4.6},
+      {id:402,title:'Trekking Backpack 40L',price:79.99,category:'Sports',img:'tb.jpg',rating:4.5},
+      {id:403,title:'Mountain Bike Helmet',price:59.99,category:'Sports',img:'mbh.jpg',rating:4.3},
+      {id:404,title:'Foldable Yoga Wheel',price:29.99,category:'Sports',img:'fyw.jpg',rating:4.2},
+      {id:405,title:'Soccer Ball (FIFA Size)',price:19.99,category:'Sports',img:'sb.jpg',rating:4.4},
+      {id:406,title:'Running Shorts Pack',price:24.99,category:'Sports',img:'rsp.jpg',rating:4.1},
+      {id:407,title:'Fitness Tracker Band',price:49.99,category:'Sports',img:'ftb.jpg',rating:4.3},
+      {id:408,title:'Resistance Bands Set',price:14.99,category:'Sports',img:'rbs.jpg',rating:4.2},
+      {id:409,title:'Waterproof Sports Watch',price:69.99,category:'Sports',img:'wsw.jpg',rating:4.5},
+      {id:410,title:'Gym Towel Quick-dry',price:9.99,category:'Sports',img:'gtq.jpg',rating:4.4}
+    ];
+
+    // Build category map
+    const categories = ['Electronics','Fashion','Home','Sports'];
+
+    // Cart state
+    let cart = [];
+
+    // Helpers
+    function formatPrice(p){ return '₹' + p.toFixed(2); }
+    function createStars(r){ const full = Math.round(r); let s=''; for(let i=0;i<full;i++) s+='★'; for(let i=full;i<5;i++) s+='☆'; return s + ' ' + r.toFixed(1); }
+
+    // Render grouped categories
+    const catalog = document.getElementById('catalog');
+    function renderCatalog(){
+      catalog.innerHTML = '';
+      const search = document.getElementById('searchInput').value.toLowerCase();
+      const catFilter = document.getElementById('categoryFilter').value;
+      const sort = document.getElementById('sortFilter').value;
+      const minP = parseFloat(document.getElementById('minPrice').value) || 0;
+      const maxP = parseFloat(document.getElementById('maxPrice').value) || Infinity;
+
+      const showCategories = catFilter === 'All' ? categories : [catFilter];
+
+      showCategories.forEach(cat => {
+        const section = document.createElement('div');
+        section.className = 'category';
+        const heading = document.createElement('h2');
+        heading.innerText = cat;
+        section.appendChild(heading);
+
+        let list = products.filter(p => p.category === cat && p.price >= minP && p.price <= maxP && p.title.toLowerCase().includes(search));
+        if(sort === 'priceLow') list.sort((a,b)=>a.price-b.price);
+        if(sort === 'priceHigh') list.sort((a,b)=>b.price-a.price);
+        if(sort === 'rating') list.sort((a,b)=>b.rating-a.rating);
+
+        const grid = document.createElement('div'); grid.className='grid';
+
+        list.forEach(p => {
+          const card = document.createElement('div'); card.className='card';
+          const img = document.createElement('img'); img.className='thumb'; img.src = p.img; img.alt = p.title;
+          const body = document.createElement('div'); body.className='card-body';
+          const title = document.createElement('div'); title.className='title'; title.innerText = p.title;
+          const price = document.createElement('div'); price.className='price'; price.innerText = formatPrice(p.price);
+          const meta = document.createElement('div'); meta.className='meta'; meta.innerText = p.category;
+          const rating = document.createElement('div'); rating.className='rating'; rating.innerText = createStars(p.rating);
+
+          const actions = document.createElement('div'); actions.className='card-actions';
+          const btnView = document.createElement('button'); btnView.className='btn btn-sm btn-outline'; btnView.innerText='View Details'; btnView.onclick = ()=>openModal(p.id);
+          const btnAdd = document.createElement('button'); btnAdd.className='btn btn-sm btn-primary'; btnAdd.innerText='Add to Cart'; btnAdd.onclick = ()=>{ addToCart(p.id); };
+
+          actions.appendChild(btnView); actions.appendChild(btnAdd);
+
+          body.appendChild(title); body.appendChild(rating); body.appendChild(price); body.appendChild(meta); body.appendChild(actions);
+
+          card.appendChild(img); card.appendChild(body);
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        catalog.appendChild(section);
+      });
+    }
+
+    // Modal
+    const modal = document.getElementById('modal');
+    function openModal(id){
+      const p = products.find(x=>x.id===id);
+      document.getElementById('modalImg').src = p.img;
+      document.getElementById('modalTitle').innerText = p.title;
+      document.getElementById('modalPrice').innerText = formatPrice(p.price);
+      document.getElementById('modalDesc').innerText = 'High-quality product from our catalog. Replace this description with your own product details, specs and shipping info.';
+      document.getElementById('modalRating').innerText = createStars(p.rating);
+      document.getElementById('addToCartModal').onclick = ()=>{ addToCart(id); closeModal(); };
+      modal.style.display = 'flex';
+    }
+    function closeModal(){ modal.style.display = 'none'; }
+
+    // Cart functions
+    function addToCart(id){
+      const item = cart.find(i=>i.id===id);
+      if(item){ item.qty +=1; }
+      else{ const p = products.find(x=>x.id===id); cart.push({...p, qty:1}); }
+      updateCartUI();
+      if(!document.getElementById('cartSidebar').classList.contains('open')) toggleCart();
+    }
+    function removeFromCart(id){ cart = cart.filter(i=>i.id!==id); updateCartUI(); }
+    function changeQty(id, val){ const it = cart.find(i=>i.id===id); if(!it) return; it.qty = Math.max(1, Number(val)); updateCartUI(); }
+    function clearCart(){ cart = []; updateCartUI(); }
+    function checkout(){ if(cart.length===0) return alert('Cart is empty'); window.location.href = 'checkout.html';  }
+
+    function updateCartUI(){
+      document.getElementById('cartCount').innerText = cart.reduce((s,i)=>s+i.qty,0);
+      const container = document.getElementById('cartItems'); container.innerHTML = '';
+      let total = 0;
+      cart.forEach(i=>{
+        const div = document.createElement('div'); div.className='cart-item';
+        const img = document.createElement('img'); img.src = i.img;
+        const info = document.createElement('div'); info.style.flex='1';
+        const title = document.createElement('div'); title.style.fontWeight='600'; title.innerText = i.title;
+        const price = document.createElement('div'); price.style.color='var(--accent)'; price.innerText = formatPrice(i.price);
+        const qty = document.createElement('input'); qty.className='qty'; qty.type='number'; qty.value = i.qty; qty.min=1; qty.onchange = (e)=>changeQty(i.id, e.target.value);
+        const remove = document.createElement('button'); remove.className='btn btn-ghost'; remove.innerText='Remove'; remove.onclick = ()=>removeFromCart(i.id);
+        info.appendChild(title); info.appendChild(price); info.appendChild(qty); info.appendChild(remove);
+        div.appendChild(img); div.appendChild(info);
+        container.appendChild(div);
+        total += i.price * i.qty;
+      });
+      document.getElementById('cartTotal').innerText = formatPrice(total);
+    }
+
+    function toggleCart(){ document.getElementById('cartSidebar').classList.toggle('open'); }
+
+    // Event listeners
+    document.getElementById('searchBtn').onclick = renderCatalog;
+    document.getElementById('searchInput').oninput = renderCatalog;
+    document.getElementById('categoryFilter').onchange = renderCatalog;
+    document.getElementById('sortFilter').onchange = renderCatalog;
+    document.getElementById('minPrice').onchange = renderCatalog;
+    document.getElementById('maxPrice').onchange = renderCatalog;
+    document.getElementById('cartBtn').onclick = toggleCart;
+
+    // Initial render
+    renderCatalog();
+
+    // Close modal on outside click
+    window.addEventListener('click', (e)=>{ if(e.target===modal) closeModal(); });
+  </script>
+</body>
+</html>

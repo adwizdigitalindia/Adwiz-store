@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adwiz Store | Welcome</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; font-family: 'Inter', sans-serif; }
+  body, html { width:100%; height:100%; overflow:hidden; }
+  
+  .hero {
+    width:100%; height:100vh; display:flex; align-items:center; justify-content:center;
+    flex-direction:column; background: linear-gradient(135deg,#2563eb,#60a5fa);
+    position:relative; color:#fff; text-align:center;
+  }
+  
+  .logo { font-size:56px; font-weight:800; color:#fff; margin-bottom:16px; opacity:0; animation:fadeInDown 1s forwards; }
+  .typing-text { font-size:24px; margin-bottom:32px; height:30px; opacity:0; animation:fadeInUp 1s forwards; animation-delay:1s; }
+  
+  @keyframes fadeInDown { from { opacity:0; transform:translateY(-50px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeInUp { from { opacity:0; transform:translateY(50px); } to { opacity:1; transform:translateY(0); } }
+
+  /* Floating circles */
+  .circle { position:absolute; border-radius:50%; opacity:0.2; animation:float 6s infinite alternate; }
+  .circle1 { width:120px; height:120px; background:#facc15; top:10%; left:15%; animation-delay:0s; }
+  .circle2 { width:80px; height:80px; background:#10b981; top:50%; left:70%; animation-delay:1s; }
+  .circle3 { width:60px; height:60px; background:#f43f5e; top:70%; left:25%; animation-delay:2s; }
+  @keyframes float { 0% { transform: translateY(0px); } 100% { transform: translateY(-30px); } }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="logo">🛒 Adwiz Store</div>
+  <div class="typing-text" id="typing"></div>
+  
+  <!-- Floating circles -->
+  <div class="circle circle1"></div>
+  <div class="circle circle2"></div>
+  <div class="circle circle3"></div>
+</div>
+
+<script>
+const features = ["Fast Delivery 🚚", "100% Genuine Products ✅", "Exclusive Offers 💥", "24/7 Support 💬"];
+let i = 0, j = 0;
+const typingEl = document.getElementById('typing');
+
+function typeText(){
+  if(i < features.length){
+    let current = features[i];
+    if(j < current.length){
+      typingEl.textContent += current.charAt(j);
+      j++;
+      setTimeout(typeText, 100);
+    } else {
+      setTimeout(() => { deleteText(); }, 1500);
+    }
+  } else { i = 0; typeText(); }
+}
+
+function deleteText(){
+  if(j > 0){
+    typingEl.textContent = typingEl.textContent.slice(0,j-1);
+    j--;
+    setTimeout(deleteText, 50);
+  } else {
+    i++;
+    typeText();
+  }
+}
+
+typeText();
+
+// 🔹 Auto redirect after 5 seconds to your main page
+setTimeout(() => {
+  window.location.href = 'index1.html'; // Replace 'index.html' with your main store page
+}, 5000);
+</script>
+</body>
+</html>

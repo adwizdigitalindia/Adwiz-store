@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Adwiz Store | Thank You</title>
+<style>
+  * { box-sizing:border-box; margin:0; padding:0; font-family:Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Arial; }
+  body { background:#e3f051; display:flex; align-items:center; justify-content:center; height:100vh; overflow:hidden; }
+  
+  .thankyou-card { 
+    background:#fff; padding:36px 28px; border-radius:16px; 
+    box-shadow:0 12px 30px rgba(0,0,0,0.08); text-align:center; 
+    max-width:400px; animation:fadeIn 1s ease forwards;
+  }
+  
+  .checkmark {
+    font-size:64px; color:#16a34a; display:block; margin-bottom:16px;
+    animation:bounce 1s ease;
+  }
+  
+  h2 { font-size:24px; color:#111827; margin-bottom:12px; opacity:0; animation:fadeIn 1s ease forwards; animation-delay:0.5s; }
+  p { font-size:16px; color:#6b7280; margin-bottom:24px; opacity:0; animation:fadeIn 1s ease forwards; animation-delay:0.7s; }
+  
+  .btn { padding:14px 24px; background:#2563eb; color:#fff; border:none; border-radius:12px; font-weight:600; font-size:16px; cursor:pointer; transition:0.3s; }
+  .btn:hover { background:#1e40af; transform:scale(1.05); }
+
+  @keyframes bounce {
+    0% { transform: scale(0); }
+    60% { transform: scale(1.2); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes fadeIn {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  /* Confetti */
+  .confetti { position:absolute; width:10px; height:10px; background: #f59e0b; top:-10px; animation:fall 3s linear infinite; border-radius:50%; }
+  @keyframes fall {
+    to { transform: translateY(110vh) rotate(360deg); }
+  }
+</style>
+</head>
+<body>
+
+<div class="thankyou-card">
+  <span class="checkmark">✅</span>
+  <h2>Order Placed Successfully!</h2>
+  <p>Thank you for shopping with Adwiz Store.<br>Your Order Number is <strong id="orderNumber"></strong></p>
+  <button class="btn" onclick="goHome()">Continue Shopping</button>
+</div>
+
+<script>
+  // Generate random order number
+  const orderNumber = 'ADW' + Math.floor(100000 + Math.random() * 900000);
+  document.getElementById('orderNumber').textContent = orderNumber;
+
+  function goHome(){
+    window.location.href = 'index1.html'; // redirect to main store page
+  }
+
+  // Create multiple confetti
+  for(let i=0; i<50; i++){
+    const confetti = document.createElement('div');
+    confetti.classList.add('confetti');
+    confetti.style.left = Math.random()*100 + 'vw';
+    confetti.style.background = `hsl(${Math.random()*360}, 70%, 60%)`;
+    confetti.style.animationDuration = 2 + Math.random()*3 + 's';
+    confetti.style.width = confetti.style.height = 5 + Math.random()*10 + 'px';
+    document.body.appendChild(confetti);
+  }
+</script>
+
+</body>
+</html>
